@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolão Copa 2026 — Consulta de Palpites</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
+  :root {
+    --verde:#009C3B; --amarelo:#FFDF00; --azul:#002776;
+    --branco:#FFFFFF; --cinza1:#F5F5F5; --cinza2:#E0E0E0;
+    --cinza3:#888888; --texto:#1A1A1A; --bonus:#7B2FBE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Barlow',sans-serif;background:var(--cinza1);color:var(--texto);min-height:100vh;}
+  header{background:var(--azul);padding:20px 24px 16px;text-align:center;border-bottom:4px solid var(--amarelo);}
+  header .flag-strip{display:flex;justify-content:center;margin-bottom:10px;}
+  header .flag-strip span{display:block;height:6px;width:60px;}
+  .f1{background:var(--verde);}.f2{background:var(--amarelo);}.f3{background:var(--azul);}.f4{background:var(--branco);}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:900;color:var(--branco);letter-spacing:2px;text-transform:uppercase;}
+  header h1 span{color:var(--amarelo);}
+  header p{color:rgba(255,255,255,.7);font-size:.85rem;margin-top:4px;}
+  .search-wrap{max-width:520px;margin:32px auto 24px;padding:0 16px;}
+  .search-box{background:var(--branco);border-radius:12px;padding:28px 28px 24px;box-shadow:0 2px 16px rgba(0,39,118,.10);border:1px solid var(--cinza2);}
+  .search-box label{display:block;font-weight:600;font-size:.9rem;color:var(--azul);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+  .input-row{display:flex;gap:8px;}
+  .search-box input[type="email"]{flex:1;padding:12px 16px;border:2px solid var(--cinza2);border-radius:8px;font-size:1rem;font-family:'Barlow',sans-serif;outline:none;transition:border-color .2s;}
+  .search-box input[type="email"]:focus{border-color:var(--azul);}
+  .btn-buscar{padding:12px 20px;background:var(--verde);color:var(--branco);border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:1px;cursor:pointer;text-transform:uppercase;transition:background .2s;white-space:nowrap;}
+  .btn-buscar:hover{background:#007a2f;}.btn-buscar:disabled{background:var(--cinza3);cursor:default;}
+  .msg-erro{margin-top:12px;padding:10px 14px;background:#fff0f0;border-left:3px solid #e53935;border-radius:4px;font-size:.9rem;color:#c62828;display:none;}
+  .msg-carregando{text-align:center;padding:16px;color:var(--cinza3);font-style:italic;display:none;}
+  #resultado{display:none;max-width:1100px;margin:0 auto 40px;padding:0 12px;}
+  .participante-header{background:var(--azul);color:var(--branco);border-radius:10px 10px 0 0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .participante-header h2{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:700;letter-spacing:1px;}
+  .pontos-total{background:var(--amarelo);color:var(--azul);font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:900;padding:6px 18px;border-radius:20px;letter-spacing:1px;}
+  .btn-imprimir{padding:8px 18px;background:transparent;color:var(--branco);border:2px solid rgba(255,255,255,.5);border-radius:6px;font-family:'Barlow',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:all .2s;}
+  .btn-imprimir:hover{border-color:var(--amarelo);color:var(--amarelo);}
+  .table-wrap{overflow-x:auto;border-radius:0 0 10px 10px;border:1px solid var(--cinza2);border-top:none;background:var(--branco);box-shadow:0 4px 20px rgba(0,0,0,.08);}
+  table{width:100%;border-collapse:collapse;font-size:.82rem;}
+  thead tr{background:var(--azul);color:var(--branco);}
+  thead th{padding:10px 8px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.1);}
+  thead th:first-child{text-align:left;padding-left:12px;}
+  tbody tr{border-bottom:1px solid var(--cinza2);transition:background .15s;}
+  tbody tr:hover{background:#f0f4ff;}
+  tbody tr.aguardando{color:var(--cinza3);}
+  tbody tr.linha-bonus{background:#f8f0ff;}
+  tbody tr.linha-bonus:hover{background:#f0e4ff;}
+  tbody td{padding:9px 8px;text-align:center;border-right:1px solid var(--cinza2);vertical-align:middle;}
+  tbody td:first-child{text-align:left;padding-left:12px;}tbody td:last-child{border-right:none;}
+  .col-jogo{font-weight:600;color:var(--azul);min-width:50px;}
+  .col-data{white-space:nowrap;color:var(--cinza3);font-size:.78rem;}
+  .col-time{font-weight:600;min-width:100px;}
+  .col-time1{text-align:right!important;}.col-time2{text-align:left!important;}
+  .col-gol{font-size:1.1rem;font-weight:700;min-width:36px;color:var(--texto);}
+  .col-gol-real{color:var(--cinza3);font-size:.85rem;font-weight:400;}
+  .col-x{color:var(--cinza3);font-size:.9rem;}
+  .pts-cell{font-weight:700;font-size:.9rem;min-width:44px;}
+  .pts-res{color:var(--verde);}.pts-gol{color:#1565C0;}.pts-crav{color:#E65100;}.pts-bonus{color:var(--bonus);}.pts-zero{color:var(--cinza2);}
+  .badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;vertical-align:middle;margin-left:4px;}
+  .badge-crav{background:#FFF3E0;color:#E65100;}.badge-bonus{background:#F3E5F5;color:var(--bonus);}.badge-ag{background:var(--cinza2);color:var(--cinza3);}
+  tfoot tr{background:var(--cinza1);}
+  tfoot td{padding:10px 8px;font-weight:700;font-size:.88rem;border-top:2px solid var(--cinza2);border-right:1px solid var(--cinza2);text-align:center;}
+  tfoot td:first-child{text-align:left;padding-left:12px;}
+  tfoot .total-label{font-family:'Barlow Condensed',sans-serif;font-size:1rem;letter-spacing:1px;text-transform:uppercase;color:var(--azul);}
+  tfoot .total-pts{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;color:var(--azul);}
+  .legenda{display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px;background:var(--cinza1);border-top:1px solid var(--cinza2);border-radius:0 0 10px 10px;font-size:.78rem;color:var(--cinza3);}
+  .leg-item{display:flex;align-items:center;gap:5px;}
+  .leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  @media print{
+    body{background:white;font-size:8pt;}
+    header{padding:10px;}header h1{font-size:14pt;}
+    .search-wrap,.btn-imprimir,.legenda{display:none!important;}
+    #resultado{display:block!important;max-width:100%;padding:0;margin:0;}
+    .participante-header{background:#002776!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:8px 12px;border-radius:0;}
+    .table-wrap{box-shadow:none;border:1px solid #ccc;}
+    table{font-size:7.5pt;}
+    thead tr{background:#002776!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    tbody tr:hover{background:white!important;}
+    thead th,tbody td{padding:4px 5px;}
+    .badge{font-size:6pt;padding:1px 4px;}
+    tfoot td{padding:5px;}
+    @page{size:landscape;margin:10mm;}
+  }
+  @media(max-width:600px){
+    header h1{font-size:1.4rem;}
+    .participante-header{flex-direction:column;align-items:flex-start;}
+    .btn-imprimir{display:none;}
+    .legenda{padding:10px 12px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flag-strip">
+    <span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span>
+    <span class="f1"></span><span class="f2"></span><span class="f3"></span><span class="f4"></span>
+  </div>
+  <h1>Bolão <span>Copa 2026</span></h1>
+  <p>Canada · USA · México &nbsp;|&nbsp; Consulta de Palpites</p>
+</header>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <label for="emailInput">Seu e-mail cadastrado</label>
+    <div class="input-row">
+      <input type="email" id="emailInput" placeholder="seuemail@exemplo.com" autocomplete="email">
+      <button class="btn-buscar" id="btnBuscar" onclick="buscar()">Ver palpites</button>
+    </div>
+    <div class="msg-erro" id="msgErro"></div>
+    <div class="msg-carregando" id="msgCarregando">⏳ Carregando dados...</div>
+  </div>
+</div>
+
+<div id="resultado">
+  <div class="participante-header">
+    <h2 id="nomeParticipante"></h2>
+    <span class="pontos-total" id="totalPts"></span>
+    <button class="btn-imprimir" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+  <div class="table-wrap">
+    <table id="tabelaPalpites">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Data / Hora</th>
+          <th class="col-time1">Seleção 1</th>
+          <th>Palpite</th>
+          <th>Real</th>
+          <th>Palpite</th>
+          <th class="col-time2">Seleção 2</th>
+          <th title="Pontos por acertar gols de cada time">⚽ Gols</th>
+          <th title="Pontos por acertar resultado">🏅 Result.</th>
+          <th title="Bônus por placar exato">🎯 Cravado</th>
+          <th title="Total de pontos nesta linha">∑ Total</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyPalpites"></tbody>
+      <tfoot id="tfootTotal"></tfoot>
+    </table>
+    <div class="legenda">
+      <div class="leg-item"><div class="leg-dot" style="background:#009C3B"></div> +5 pts resultado certo</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#1565C0"></div> +2 pts por gols de cada time</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#E65100"></div> +4 pts cravado (placar exato)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#7B2FBE"></div> +4 pts bônus</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ccc"></div> jogo aguardando</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── URL do Apps Script (intermediário para evitar CORS) ──────
+const API_URL = 'https://script.google.com/macros/s/AKfycbzZJUCAVY-ZEn9ivRL3X9bkJsYoX4S4KjJrU9xgGygf533UJeNS9ULB9LdWsm0knKqgUA/exec';
+
+// Estrutura dos jogos
+// [num, data, time1, time2, colGols1, colGols2, tipoBonus, labelBonus, colBonus]
+const JOGOS = [
+  [ 1, '12/06 22:00', 'EUA',            'PARAGUAI',         4,   5,   null,    null,  null],
+  [ 2, '13/06 19:00', 'BRASIL',         'MARROCOS',         6,   7,   null,    null,  null],
+  ['B','13/06 19:00', 'BRASIL',         'MARROCOS',         null,null,'numero','🏆 Gols totais 1º Tempo', 8],
+  [ 3, '14/06 14:00', 'ALEMANHA',       'CURAÇAO',          9,  10,   null,    null,  null],
+  [ 4, '14/06 17:00', 'HOLANDA',        'JAPÃO',           11,  12,   null,    null,  null],
+  [ 5, '14/06 23:00', 'SUÉCIA',         'TUNÍSIA',         13,  14,   null,    null,  null],
+  [ 6, '15/06 13:00', 'ESPANHA',        'CABO VERDE',      15,  16,   null,    null,  null],
+  [ 7, '15/06 19:00', 'ARÁBIA SAUDITA', 'URUGUAI',         17,  18,   null,    null,  null],
+  [ 8, '16/06 16:00', 'FRANÇA',         'SENEGAL',         19,  20,   null,    null,  null],
+  [ 9, '16/06 22:00', 'ARGENTINA',      'ARGÉLIA',         21,  22,   null,    null,  null],
+  [10, '17/06 14:00', 'PORTUGAL',       'RD CONGO',        23,  24,   null,    null,  null],
+  [11, '17/06 17:00', 'INGLATERRA',     'CROÁCIA',         25,  26,   null,    null,  null],
+  [12, '19/06 21:30', 'BRASIL',         'HAITI',           27,  28,   null,    null,  null],
+  ['B2','19/06 21:30','BRASIL',         'HAITI',           null,null,'numero','🏆 Gols do Neymar', 29],
+  [13, '20/06 01:00', 'TURQUIA',        'PARAGUAI',        30,  31,   null,    null,  null],
+  [14, '20/06 14:00', 'HOLANDA',        'SUÉCIA',          32,  33,   null,    null,  null],
+  [15, '20/06 17:00', 'ALEMANHA',       'COSTA DO MARFIM', 34,  35,   null,    null,  null],
+  [16, '21/06 01:00', 'TUNÍSIA',        'JAPÃO',           36,  37,   null,    null,  null],
+  [17, '21/06 19:00', 'ESPANHA',        'ARÁBIA SAUDITA',  38,  39,   null,    null,  null],
+  [18, '21/06 19:00', 'URUGUAI',        'CABO VERDE',      40,  41,   null,    null,  null],
+  [19, '22/06 14:00', 'ARGENTINA',      'ÁUSTRIA',         42,  43,   null,    null,  null],
+  [20, '22/06 18:00', 'FRANÇA',         'IRAQUE',          44,  45,   null,    null,  null],
+  [21, '23/06 14:00', 'PORTUGAL',       'UZBEQUISTÃO',     46,  47,   null,    null,  null],
+  [22, '23/06 17:00', 'INGLATERRA',     'GANA',            48,  49,   null,    null,  null],
+  [23, '24/06 19:00', 'ESCÓCIA',        'BRASIL',          50,  51,   null,    null,  null],
+  ['B3','24/06 19:00','ESCÓCIA',        'BRASIL',          null,null,'texto', '🏆 Artilheiro — Escócia x Brasil', 52],
+  [24, '25/06 17:00', 'EQUADOR',        'ALEMANHA',        53,  54,   null,    null,  null],
+  [25, '25/06 20:00', 'JAPÃO',          'SUÉCIA',          55,  56,   null,    null,  null],
+  [26, '25/06 23:00', 'PARAGUAI',       'AUSTRÁLIA',       57,  58,   null,    null,  null],
+  [27, '26/06 16:00', 'NORUEGA',        'FRANÇA',          59,  60,   null,    null,  null],
+  [28, '26/06 21:00', 'URUGUAI',        'ESPANHA',         61,  62,   null,    null,  null],
+  ['B4','26/06 21:00','URUGUAI',        'ESPANHA',         null,null,'texto', '🏆 Artilheiro — Uruguai x Espanha', 63],
+  [29, '27/06 18:00', 'PANAMÁ',         'INGLATERRA',      64,  65,   null,    null,  null],
+  [30, '27/06 20:30', 'COLÔMBIA',       'PORTUGAL',        66,  67,   null,    null,  null],
+  [31, '27/06 23:00', 'JORDÂNIA',       'ARGENTINA',       68,  69,   null,    null,  null],
+];
+
+function norm(s){
+  return String(s||'').trim().toUpperCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+// Cache
+let cacheResp=null, cacheRes=null, cacheBon=null;
+
+async function fetchAba(aba) {
+  const url = API_URL + '?aba=' + encodeURIComponent(aba);
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const data = await resp.json();
+  if (data.erro) throw new Error(data.erro);
+  return data;
+}
+
+async function carregarDados() {
+  if (cacheResp) return;
+  const [r1, r2, r3] = await Promise.all([
+    fetchAba('Respostas ao formulário 4'),
+    fetchAba('Resultados dos jogos'),
+    fetchAba('BONUS'),
+  ]);
+  cacheResp = r1;
+  cacheRes  = r2;
+  cacheBon  = r3;
+}
+
+function indexResultados(rows) {
+  const idx = {};
+  for (let i=1;i<rows.length;i++) {
+    const t1  = norm(rows[i][1]);
+    const g1  = rows[i][2];
+    const g2  = rows[i][4];
+    const t2  = norm(rows[i][5]);
+    const enc = String(rows[i][6]).toLowerCase() !== 'aguardando' && g1!=='' && g1!==null;
+    if (t1&&t2) idx[t1+'_vs_'+t2]={g1:g1===''||g1===null?null:Number(g1),g2:g2===''||g2===null?null:Number(g2),enc};
+  }
+  return idx;
+}
+
+function indexBonus(rows) {
+  const idx={};
+  for (let i=0;i<rows.length;i++){
+    const jogo=norm(rows[i][0]);
+    const val=String(rows[i][2]||'').trim();
+    if(jogo&&val) idx[jogo]=val;
+  }
+  return idx;
+}
+
+const PTS_RES=5, PTS_GOL=2, PTS_CRAV=4, PTS_BON=4;
+
+function calcPts(p1,p2,r1,r2){
+  if(r1===null||r2===null||p1===null||p2===null) return null;
+  let pts=0,ptsRes=0,ptsGol=0,ptsCrav=0;
+  const ok=(r1>r2&&p1>p2)||(r1<r2&&p1<p2)||(r1===r2&&p1===p2);
+  if(ok){ptsRes=PTS_RES;pts+=PTS_RES;}
+  if(p1===r1){ptsGol+=PTS_GOL;pts+=PTS_GOL;}
+  if(p2===r2){ptsGol+=PTS_GOL;pts+=PTS_GOL;}
+  if(p1===r1&&p2===r2){ptsCrav=PTS_CRAV;pts+=PTS_CRAV;}
+  return{pts,ptsRes,ptsGol,ptsCrav};
+}
+
+function buscar(){
+  const email=(document.getElementById('emailInput').value||'').trim().toLowerCase();
+  const erro=document.getElementById('msgErro');
+  const load=document.getElementById('msgCarregando');
+  const res=document.getElementById('resultado');
+  erro.style.display='none';
+  res.style.display='none';
+
+  if(!email||!/\S+@\S+\.\S+/.test(email)){
+    erro.textContent='Por favor, insira um e-mail válido.';
+    erro.style.display='block';
+    return;
+  }
+
+  load.style.display='block';
+  document.getElementById('btnBuscar').disabled=true;
+
+  carregarDados().then(()=>{
+    load.style.display='none';
+    document.getElementById('btnBuscar').disabled=false;
+
+    const rows=cacheResp;
+    const linha=rows.slice(1).find(r=>{
+      const e=String(r[1]||'').trim().toLowerCase().replace(/\(.*\)/,'').trim();
+      return e===email;
+    });
+
+    if(!linha){
+      erro.textContent='E-mail "'+email+'" não encontrado. Verifique se é o mesmo e-mail usado no formulário.';
+      erro.style.display='block';
+      return;
+    }
+
+    const nome=String(linha[2]||'').trim();
+    const resIdx=indexResultados(cacheRes);
+    const bonIdx=indexBonus(cacheBon);
+
+    const tbody=document.getElementById('tbodyPalpites');
+    const tfoot=document.getElementById('tfootTotal');
+    tbody.innerHTML='';tfoot.innerHTML='';
+
+    let totalPts=0,totalRes=0,totalGol=0,totalCrav=0,totalBon=0;
+
+    for(const jogo of JOGOS){
+      const [num,data,t1,t2,cG1,cG2,tipoBonus,labelBonus,cBonus]=jogo;
+      const isBonus=typeof num==='string';
+      const tr=document.createElement('tr');
+
+      if(isBonus){
+        tr.classList.add('linha-bonus');
+        const chaveBonus=norm(t1+' X '+t2);
+        const gabarito=bonIdx[chaveBonus]||null;
+        const palpite=cBonus!==null?String(linha[cBonus]||'').trim():'';
+        let pts=0,acertou=false;
+        if(gabarito&&palpite){
+          acertou=tipoBonus==='numero'?Number(palpite)===Number(gabarito):norm(palpite)===norm(gabarito);
+          if(acertou){pts=PTS_BON;totalBon+=pts;totalPts+=pts;}
+        }
+        const gabStr=gabarito?`<span style="color:var(--cinza3);font-size:.78rem">(resp: ${gabarito})</span>`:'';
+        const pal=palpite||'—';
+        const ptsStr=pts>0?`<span class="pts-cell pts-bonus">+${pts}</span>`:(gabarito?'<span class="pts-zero">0</span>':'<span class="pts-zero">—</span>');
+        tr.innerHTML=`
+          <td class="col-jogo" style="color:var(--bonus)">🏆</td>
+          <td class="col-data">${data}</td>
+          <td colspan="5" style="text-align:left;padding-left:12px;color:var(--bonus);font-weight:600">
+            ${labelBonus} <span class="badge badge-bonus">BÔNUS</span>
+            <br><span style="font-weight:400;color:var(--texto);font-size:.85rem">Palpite: <strong>${pal}</strong> ${gabStr}</span>
+          </td>
+          <td></td><td></td><td></td>
+          <td class="pts-cell" style="font-weight:700">${ptsStr}</td>`;
+        tbody.appendChild(tr);
+        continue;
+      }
+
+      const chave=norm(t1)+'_vs_'+norm(t2);
+      const real=resIdx[chave]||null;
+      const p1raw=linha[cG1];
+      const p2raw=linha[cG2];
+      const p1=(p1raw!==undefined&&p1raw!==''&&p1raw!==null)?Number(p1raw):null;
+      const p2=(p2raw!==undefined&&p2raw!==''&&p2raw!==null)?Number(p2raw):null;
+      const enc=real&&real.enc;
+      const r1=enc?real.g1:null;
+      const r2=enc?real.g2:null;
+      const calc=(p1!==null&&p2!==null&&enc)?calcPts(p1,p2,r1,r2):null;
+      if(calc){totalPts+=calc.pts;totalRes+=calc.ptsRes;totalGol+=calc.ptsGol;totalCrav+=calc.ptsCrav;}
+      const cravou=calc&&calc.ptsCrav>0;
+      if(!enc) tr.classList.add('aguardando');
+
+      const p1Str=p1!==null?p1:'?';
+      const p2Str=p2!==null?p2:'?';
+      const r1Str=enc&&r1!==null?`<small class="col-gol-real">(${r1})</small>`:'';
+      const r2Str=enc&&r2!==null?`<small class="col-gol-real">(${r2})</small>`:'';
+      const ptsResStr=calc?(calc.ptsRes?`<span class="pts-cell pts-res">+${calc.ptsRes}</span>`:'<span class="pts-zero">0</span>'):'<span class="badge badge-ag">ag.</span>';
+      const ptsGolStr=calc?(calc.ptsGol?`<span class="pts-cell pts-gol">+${calc.ptsGol}</span>`:'<span class="pts-zero">0</span>'):'<span class="badge badge-ag">ag.</span>';
+      const ptsCravStr=calc?(calc.ptsCrav?`<span class="pts-cell pts-crav">+${calc.ptsCrav}</span>`:'<span class="pts-zero">0</span>'):'<span class="badge badge-ag">ag.</span>';
+      const ptsTotStr=calc?`<strong>${calc.pts}</strong>`:'—';
+      const cravBadge=cravou?'<span class="badge badge-crav">Cravado!</span>':'';
+
+      tr.innerHTML=`
+        <td class="col-jogo">${num}</td>
+        <td class="col-data">${data}</td>
+        <td class="col-time col-time1">${t1}</td>
+        <td class="col-gol">${p1Str} ${r1Str}</td>
+        <td class="col-x">×</td>
+        <td class="col-gol">${p2Str} ${r2Str}</td>
+        <td class="col-time col-time2">${t2} ${cravBadge}</td>
+        <td>${ptsGolStr}</td>
+        <td>${ptsResStr}</td>
+        <td>${ptsCravStr}</td>
+        <td class="pts-cell" style="font-weight:700">${ptsTotStr}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    tfoot.innerHTML=`<tr>
+      <td colspan="7" class="total-label">Total de pontos</td>
+      <td class="total-pts pts-gol">${totalGol>0?'+'+totalGol:'0'}</td>
+      <td class="total-pts pts-res">${totalRes>0?'+'+totalRes:'0'}</td>
+      <td class="total-pts pts-crav">${totalCrav>0?'+'+totalCrav:'0'}</td>
+      <td class="total-pts" style="font-size:1.15rem;color:var(--azul)">${totalPts}</td>
+    </tr>`;
+
+    document.getElementById('nomeParticipante').textContent=nome;
+    document.getElementById('totalPts').textContent=totalPts+' pts';
+    res.style.display='block';
+    res.scrollIntoView({behavior:'smooth',block:'start'});
+
+  }).catch(err=>{
+    load.style.display='none';
+    document.getElementById('btnBuscar').disabled=false;
+    document.getElementById('msgErro').textContent='Erro ao carregar dados: '+err.message+'. Tente novamente em alguns segundos.';
+    document.getElementById('msgErro').style.display='block';
+  });
+}
+
+document.getElementById('emailInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') buscar();
+});
+</script>
+</body>
+</html>
